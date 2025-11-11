@@ -15,6 +15,19 @@
 import java.util.*;
 import java.util.concurrent.locks.*;
 
+/**
+ * Represents a single multiplayer game session.
+ * 
+ * <p>This class manages a game instance with multiple players, including
+ * player management, turn-based gameplay, guess evaluation, and game state
+ * tracking. It uses locks to ensure thread-safe access to game state.
+ * 
+ * <p>Each game session has a unique ID, supports 2-8 players, and manages
+ * the turn order, guess counts, and win/lose conditions.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class GameSession {
     private final String gameId;
     private final String gameName;

@@ -1,0 +1,274 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Mastermind Multiplayer Game - Class Diagram
+
+' Server Side Classes
+package "Server" {
+    class MastermindServer {
+        -int port
+        -ServerSocket serverSocket
+        -ExecutorService pool
+        -GameLobbyManager lobby
+        -boolean running
+        +MastermindServer(port: int)
+        +start(): void
+        +stop(): void
+        +main(args: String[]): void
+    }
+
+    class GameLobbyManager {
+        -ConcurrentHashMap<String, ClientHandler> players
+        -ConcurrentHashMap<String, GameSession> sessions
+        -ConcurrentHashMap<String, String> playerToGame
+        +addPlayer(playerId: String, playerName: String, handler: ClientHandler): void
+        +removePlayer(playerId: String): void
+        +createGame(gameName: String, requiredPlayers: int, creatorId: String): String
+        +joinGame(gameId: String, playerId: String): boolean
+        +getSession(gameId: String): GameSession
+        +removeSession(gameId: String): void
+        +getGameListJson(): String
+        +broadcastToLobby(message: String): void
+        +getPlayer(playerId: String): ClientHandler
+    }
+
+    class ClientHandler {
+        -Socket socket
+        -GameLobbyManager lobby
+        -PrintWriter out
+        -BufferedReader in
+        -String playerId
+        -String playerName
+        -boolean running
+        +ClientHandler(socket: Socket, lobby: GameLobbyManager)
+        +run(): void
+        +sendMessage(message: String): void
+        +getPlayerId(): String
+        +getPlayerName(): String
+        -setupStreams(): void
+        -handleClientMessages(): void
+        -handleConnect(playerName: String): void
+        -handleGetGames(): void
+        -handleCreateGame(data: String): void
+        -handleJoinGame(gameId: String): void
+        -handleLeaveGame(gameId: String): void
+        -handleGuess(data: String): void
+        -handleChat(data: String): void
+        -cleanup(): void
+    }
+
+    class GameSession {
+        -String gameId
+        -String gameName
+        -int requiredPlayers
+        -GameLobbyManager lobby
+        -ReentrantLock lock
+        -Map<String, ClientHandler> players
+        -Map<String, Integer> guessCount
+        -List<String> turnOrder
+        -Map<String, String> playerNames
+        -GameState gameState
+        -String secretCode
+        -int currentTurnIndex
+        -String status
+        -boolean started
+        +GameSession(gameId: String, gameName: String, requiredPlayers: int, lobby: GameLobbyManager)
+        +addPlayer(playerId: String, handler: ClientHandler): boolean
+        +removePlayer(playerId: String): void
+        +canStart(): boolean
+        +startGame(): void
+        +processGuess(playerId: String, guess: String): void
+        +broadcast(message: String, excludePlayerId: String): void
+        +getGameId(): String
+        +getGameName(): String
+        +getMaxPlayers(): int
+        +getPlayerCount(): int
+        +getStatus(): String
+        +getPlayerNames(): List<String>
+        +getPlayerIds(): Set<String>
+    }
+}
+
+' Client Side Classes
+package "Client" {
+    class MastermindApp {
+        -static MastermindClient client
+        -static JFrame mainFrame
+        +main(args: String[]): void
+        +showMainMenu(): void
+        +showConnectionDialog(): void
+        +showLobby(): void
+        +showGameBoard(gameId: String): void
+        +showSinglePlayer(): void
+        +getClient(): MastermindClient
+        +getMainFrame(): JFrame
+    }
+
+    class MastermindClient {
+        -Socket socket
+        -PrintWriter out
+        -BufferedReader in
+        -Thread listenerThread
+        -Consumer<String> onMessage
+        -boolean connected
+        -boolean shuttingDown
+        -String playerId
+        -String playerName
+        +connect(host: String, port: int, messageCallback: Consumer<String>): void
+        +send(message: String): void
+        +disconnect(): void
+        +isConnected(): boolean
+        +setMessageCallback(callback: Consumer<String>): void
+        +setPlayerId(playerId: String): void
+        +getPlayerId(): String
+        +setPlayerName(playerName: String): void
+        +getPlayerName(): String
+        -listenLoop(): void
+    }
+
+    class ConnectionPanel {
+        -MastermindClient client
+        -JTextField playerNameField
+        -JTextField serverAddressField
+        -JTextField portField
+        -JButton connectBtn
+        +ConnectionPanel(client: MastermindClient)
+        -initComponents(): void
+        -handleConnect(): void
+        -handleServerMessage(message: String): void
+        -showError(message: String): void
+    }
+
+    class LobbyPanel {
+        -MastermindClient client
+        -JTable gamesTable
+        -DefaultTableModel tableModel
+        -List<GameInfo> games
+        +LobbyPanel(client: MastermindClient)
+        -initComponents(): void
+        -handleCreateGame(): void
+        -handleJoinGame(): void
+        -handleServerMessage(message: String): void
+        -parseGameList(json: String): void
+        -extractJsonValue(json: String, key: String): String
+    }
+
+    class GameInfo {
+        +String id
+        +String name
+        +String players
+        +String status
+    }
+
+    class GamePanel {
+        -String myPlayerId
+        -String currentPlayerId
+        -MastermindClient client
+        -String gameId
+        -boolean isMyTurn
+        -List<String> currentGuess
+        -JPanel secretCodePanel
+        -JPanel currentGuessPanel
+        -JButton submitBtn
+        -DefaultListModel<String> historyModel
+        -JTextArea chatArea
+        -JTextField chatInput
+        -JLabel turnLabel
+        -Map<String, Color> colorMap
+        +GamePanel(client: MastermindClient, gameId: String)
+        -initComponents(): void
+        -createGameArea(): JPanel
+        -createChatArea(): JPanel
+        -addColorToGuess(color: String): void
+        -updateCurrentGuessDisplay(): void
+        -handleSubmitGuess(): void
+        -handleSendChat(): void
+        -handleServerMessage(message: String): void
+        -revealSecretCode(code: String): void
+    }
+
+    class MainMenuPanel {
+        +MainMenuPanel(client: MastermindClient)
+    }
+
+    class SinglePlayerPanel {
+        +SinglePlayerPanel()
+    }
+}
+
+' Core Game Logic
+package "Game Logic" {
+    class GameState {
+        -String secretCode
+        +GameState(secretCode: String)
+        +evaluateGuess(guess: String): int[]
+        +getSecretCode(): String
+    }
+
+    class SecretCodeGenerator {
+        -static SecretCodeGenerator instance
+        -Random randomGenerator
+        -SecretCodeGenerator()
+        +getInstance(): SecretCodeGenerator
+        +getNewSecretCode(): String
+    }
+
+    class GameConfiguration {
+        +{static} int guessNumber
+        +{static} String[] colors
+        +{static} int pegNumber
+        +{static} int DEFAULT_PORT
+    }
+}
+
+' Relationships
+MastermindServer "1" *-- "1" GameLobbyManager
+MastermindServer "1" *-- "*" ClientHandler
+ClientHandler "1" --> "1" GameLobbyManager
+ClientHandler "1" --> "*" GameSession
+GameLobbyManager "1" *-- "*" GameSession
+GameSession "1" *-- "*" ClientHandler
+GameSession "1" --> "1" GameState
+GameSession "1" --> "1" SecretCodeGenerator
+GameSession ..> GameConfiguration
+
+MastermindApp "1" *-- "1" MastermindClient
+MastermindApp "1" --> "*" ConnectionPanel
+MastermindApp "1" --> "*" LobbyPanel
+MastermindApp "1" --> "*" GamePanel
+MastermindApp "1" --> "*" MainMenuPanel
+MastermindApp "1" --> "*" SinglePlayerPanel
+
+ConnectionPanel "1" --> "1" MastermindClient
+LobbyPanel "1" --> "1" MastermindClient
+LobbyPanel "1" *-- "*" GameInfo
+GamePanel "1" --> "1" MastermindClient
+
+GameState ..> GameConfiguration
+SecretCodeGenerator ..> GameConfiguration
+
+ClientHandler ..|> Runnable
+
+note right of MastermindServer
+  Accepts client connections
+  and delegates to ClientHandler
+end note
+
+note right of GameLobbyManager
+  Central coordinator for
+  all games and players
+end note
+
+note right of GameSession
+  Manages turn-based gameplay
+  with thread-safe locks
+end note
+
+note right of MastermindClient
+  Handles async network
+  communication with server
+end note
+
+@enduml

@@ -4,9 +4,29 @@
  * This class evaluates guesses against the secret code.
  */
 
+/**
+ * Represents the state of a Mastermind game and evaluates player guesses.
+ * 
+ * <p>This class encapsulates the secret code and provides functionality to
+ * evaluate guesses against it. The evaluation algorithm uses a two-pass approach:
+ * first identifying exact matches (black pegs), then identifying color matches
+ * in wrong positions (white pegs).
+ * 
+ * <p>The evaluation follows standard Mastermind rules where each position in
+ * the code can only be matched once, and exact position matches take precedence
+ * over color-only matches.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class GameState {
     private final String secretCode;
     
+    /**
+     * Constructs a new GameState with the given secret code.
+     * 
+     * @param secretCode The secret code to be guessed (e.g., "BGRP")
+     */
     public GameState(String secretCode) {
         this.secretCode = secretCode;
     }
@@ -56,6 +76,11 @@ public class GameState {
         return new int[]{blackPegs, whitePegs};
     }
     
+    /**
+     * Gets the secret code for this game state.
+     * 
+     * @return The secret code string
+     */
     public String getSecretCode() {
         return secretCode;
     }

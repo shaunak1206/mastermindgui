@@ -15,6 +15,20 @@
 import java.util.*;
 import java.util.concurrent.*;
 
+/**
+ * Central manager for all game sessions and players.
+ * 
+ * <p>This class serves as the coordination point for the server, managing
+ * all connected players, active game sessions, and the mapping between
+ * players and games. It provides thread-safe operations using ConcurrentHashMap
+ * and generates JSON representations of the game list for clients.
+ * 
+ * <p>The lobby manager handles player registration, game creation, game joining,
+ * and maintains the overall state of the multiplayer system.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class GameLobbyManager {
     private final ConcurrentHashMap<String, ClientHandler> players = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, GameSession> sessions = new ConcurrentHashMap<>();

@@ -14,6 +14,19 @@
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Main application class for the Mastermind multiplayer game client.
+ * 
+ * <p>This class serves as the entry point for the Swing GUI application.
+ * It manages the main JFrame and provides navigation methods to switch
+ * between different panels (main menu, connection, lobby, game board).
+ * 
+ * <p>The application initializes a MastermindClient instance for network
+ * communication and handles the application lifecycle.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class MastermindApp {
     private static MastermindClient client;
     private static JFrame mainFrame;

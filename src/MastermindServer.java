@@ -6,6 +6,20 @@ import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
 
+/**
+ * The main server class for the Mastermind multiplayer game.
+ * 
+ * <p>This server accepts client connections and delegates each connection
+ * to a ClientHandler thread. It manages a thread pool for handling multiple
+ * concurrent client connections and coordinates game sessions through the
+ * GameLobbyManager.
+ * 
+ * <p>The server listens on a configurable port (default 8080) and runs
+ * until stopped.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class MastermindServer {
     private final int port;
     private ServerSocket serverSocket;
@@ -13,10 +27,24 @@ public class MastermindServer {
     private final GameLobbyManager lobby = new GameLobbyManager();
     private volatile boolean running = true;
 
+    /**
+     * Constructs a new MastermindServer that will listen on the specified port.
+     * 
+     * @param port The port number to listen on
+     */
     public MastermindServer(int port) {
         this.port = port;
     }
 
+    /**
+     * Starts the server and begins accepting client connections.
+     * 
+     * <p>This method creates a ServerSocket and enters a loop that accepts
+     * incoming connections. Each connection is handled by a ClientHandler
+     * running in a separate thread from the thread pool.
+     * 
+     * @throws IOException If the server socket cannot be created or bound
+     */
     public void start() throws IOException {
         serverSocket = new ServerSocket(port);
         
@@ -32,6 +60,12 @@ public class MastermindServer {
         }
     }
 
+    /**
+     * Stops the server gracefully.
+     * 
+     * <p>Sets the running flag to false, shuts down the thread pool,
+     * and closes the server socket.
+     */
     public void stop() {
         running = false;
         pool.shutdown();
@@ -44,6 +78,14 @@ public class MastermindServer {
         }
     }
 
+    /**
+     * Main entry point for the server application.
+     * 
+     * <p>Accepts an optional port number as a command-line argument.
+     * If not provided, uses the default port from GameConfiguration.
+     * 
+     * @param args Command-line arguments. args[0] is the port number (optional)
+     */
     public static void main(String[] args) {
         int port = GameConfiguration.DEFAULT_PORT;
         

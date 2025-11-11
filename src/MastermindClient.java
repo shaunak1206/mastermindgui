@@ -17,6 +17,20 @@ import java.io.*;
 import java.net.*;
 import java.util.function.Consumer;
 
+/**
+ * Manages the client's network connection to the game server.
+ * 
+ * <p>This class handles both sending messages to the server and receiving
+ * messages asynchronously. It uses a background thread to listen for incoming
+ * messages and invokes a callback function on the Swing Event Dispatch Thread
+ * to ensure thread-safe GUI updates.
+ * 
+ * <p>The client maintains connection state and provides methods for connecting,
+ * disconnecting, and sending messages to the server.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class MastermindClient {
     private Socket socket;
     private PrintWriter out;

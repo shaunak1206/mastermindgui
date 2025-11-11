@@ -5,6 +5,16 @@
  * NO MODIFICATIONS NEEDED - This is provided as-is.
  */
 
+/**
+ * Contains configuration constants for the Mastermind game.
+ * 
+ * <p>This class defines game rules and constants including the number of
+ * guesses allowed, available colors, number of pegs in the code, and
+ * the default server port.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class GameConfiguration {
     // Maximum number of guesses allowed per player
     public static final int guessNumber = 12;

@@ -15,6 +15,19 @@
 import java.io.*;
 import java.net.*;
 
+/**
+ * Handles communication with a single connected client.
+ * 
+ * <p>Each ClientHandler runs in its own thread and manages the bidirectional
+ * communication with one client. It processes incoming messages, routes them
+ * to appropriate handlers, and sends responses back to the client.
+ * 
+ * <p>This class implements the Runnable interface to allow concurrent handling
+ * of multiple clients by the server.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class ClientHandler implements Runnable {
     private final Socket socket;
     private final GameLobbyManager lobby;
@@ -24,11 +37,23 @@ public class ClientHandler implements Runnable {
     private String playerName;
     private volatile boolean running = true;
 
+    /**
+     * Constructs a new ClientHandler for the given socket and lobby manager.
+     * 
+     * @param socket The socket connection to the client
+     * @param lobby The GameLobbyManager for coordinating games
+     */
     public ClientHandler(Socket socket, GameLobbyManager lobby) {
         this.socket = socket;
         this.lobby = lobby;
     }
 
+    /**
+     * Main execution method for the client handler thread.
+     * 
+     * <p>Sets up I/O streams, processes client messages, and performs
+     * cleanup when the connection is closed.
+     */
     @Override
     public void run() {
         try {
@@ -426,7 +451,9 @@ public class ClientHandler implements Runnable {
     }
 
     /**
-     * Sends a message to this client
+     * Sends a message to this client.
+     * 
+     * @param message The message to send to the client
      */
     public void sendMessage(String message) {
         if (out != null) {
@@ -434,7 +461,17 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    // Getters
+    /**
+     * Gets the unique player ID assigned to this client.
+     * 
+     * @return The player ID, or null if not yet assigned
+     */
     public String getPlayerId() { return playerId; }
+    
+    /**
+     * Gets the display name of the player.
+     * 
+     * @return The player's name, or null if not yet set
+     */
     public String getPlayerName() { return playerName; }
 }

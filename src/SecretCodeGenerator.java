@@ -7,6 +7,19 @@
 
 import java.util.Random;
 
+/**
+ * Generates random secret codes for Mastermind games.
+ * 
+ * <p>This class implements the Singleton pattern to ensure only one instance
+ * exists. It generates random secret codes using the colors defined in
+ * GameConfiguration.
+ * 
+ * <p>Each generated code has a length equal to GameConfiguration.pegNumber
+ * and uses colors from GameConfiguration.colors.
+ * 
+ * @author Shaunak Kapur
+ * @version 1.0
+ */
 public class SecretCodeGenerator {
     // Singleton instance
     private static SecretCodeGenerator instance = new SecretCodeGenerator();
